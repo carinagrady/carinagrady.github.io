@@ -1,13 +1,13 @@
 ---
 title: Resumé
 title-block-banner: true
-date: 2026-10-20
+date: 2026-12-07
 published-title: Last updated
 css: styles.css
 engine: knitr
 freeze: false
 resume:
-  pdf: "data/CarinaGrady_Resume.pdf"
+  pdf: "data/CarinaGrady_Resume_Website.pdf"
 ---
 
 ```{css, echo=FALSE}
