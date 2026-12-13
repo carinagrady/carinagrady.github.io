@@ -1,0 +1,16 @@
+---
+title: "Transcendence"
+title-block-banner: true
+navbar: false
+format: html
+toc: false
+css: styles.css
+search: false
+robots: noindex, nofollow
+---
+
+<video controls preload="none"
+       style="max-height: 80vh; max-width: 100%; width: auto; display: block; margin: auto;"
+       poster="portfolio_files/spoken_word_solstice_preview.png">
+  <source src="portfolio_files/spoken_word_solstice.mp4" type="video/mp4">
+</video>

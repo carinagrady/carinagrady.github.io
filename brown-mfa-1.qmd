@@ -1,0 +1,118 @@
+---
+title: "i wish to write, i wish to fish"
+title-block-banner: true
+navbar: false
+format: html
+toc: false
+css: styles.css
+search: false
+robots: noindex, nofollow
+---
+
+```{=html}
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  background-color: white;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  background-size: 50% 100%, 50% 100%;
+  background-position: left, right;
+}
+
+#artwork {
+  display: block;
+  width: 800px;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+</style>
+
+<img id="artwork" src="images/brown-mfa-1.png" alt="Artwork">
+
+<script>
+const img = document.getElementById("artwork");
+const canvas = document.createElement("canvas");
+const ctx = canvas.getContext("2d", {
+  willReadFrequently: true
+});
+
+function initialize() {
+  canvas.width = 100;
+  canvas.height = Math.min(img.naturalHeight, 4000);
+
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  updateBackground();
+}
+
+function getEdgeColor(y, side) {
+  y = Math.max(0, Math.min(canvas.height - 1, y));
+
+  const x = side === "left" ? 0 : canvas.width - 2;
+  const pixels = ctx.getImageData(x, y, 2, 1).data;
+
+  const r = Math.round((pixels[0] + pixels[4]) / 2);
+  const g = Math.round((pixels[1] + pixels[5]) / 2);
+  const b = Math.round((pixels[2] + pixels[6]) / 2);
+
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+function updateBackground() {
+  const rect = img.getBoundingClientRect();
+  const left = [];
+  const right = [];
+  const samples = 30;
+
+  if (!rect.height || !canvas.height) return;
+
+  for (let i = 0; i <= samples; i++) {
+    const fraction = i / samples;
+    const screenY = fraction * window.innerHeight;
+
+    const imageY = Math.floor(
+      ((screenY - rect.top) / rect.height) * canvas.height
+    );
+
+    left.push(
+      `${getEdgeColor(imageY, "left")} ${fraction * 100}%`
+    );
+
+    right.push(
+      `${getEdgeColor(imageY, "right")} ${fraction * 100}%`
+    );
+  }
+
+  document.body.style.backgroundImage =
+    `linear-gradient(to bottom, ${left.join(",")}),
+     linear-gradient(to bottom, ${right.join(",")})`;
+}
+
+let scheduled = false;
+
+function scheduleUpdate() {
+  if (scheduled) return;
+
+  scheduled = true;
+  requestAnimationFrame(() => {
+    updateBackground();
+    scheduled = false;
+  });
+}
+
+window.addEventListener("scroll", scheduleUpdate, {
+  passive: true
+});
+
+window.addEventListener("resize", scheduleUpdate);
+
+if (img.complete && img.naturalWidth > 0) {
+  initialize();
+} else {
+  img.addEventListener("load", initialize);
+}
+</script>
+```
