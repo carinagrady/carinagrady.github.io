@@ -19,32 +19,81 @@ body {
   background-repeat: no-repeat;
   background-size: 50% 100%, 50% 100%;
   background-position: left, right;
+  overflow-x: hidden;
+}
+
+.artwork-container {
+  position: relative;
+  width: 800px;
+  max-width: 100%;
+  margin: 0 auto;
+  overflow: visible;
 }
 
 #artwork {
   display: block;
-  width: 800px;
-  max-width: 100%;
+  width: 100%;
   height: auto;
-  margin: 0 auto;
+  margin: 0;
+}
+
+#artwork-addition {
+  position: absolute;
+  display: block;
+  top: 0;
+  left: 100%;
+  width: auto;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  margin-top: 0%;
+  z-index: 2;
+  visibility: hidden;
 }
 </style>
 
-<img id="artwork" src="images/brown-mfa-2.jpg" alt="Artwork">
+<div class="artwork-container">
+  <img id="artwork"
+       src="images/brown-mfa-2.jpg"
+       alt="Artwork">
+
+  <img id="artwork-addition"
+       src="images/brown-mfa-2_addition.png"
+       alt="">
+</div>
 
 <script>
 const img = document.getElementById("artwork");
+const addition = document.getElementById("artwork-addition");
+
 const canvas = document.createElement("canvas");
 const ctx = canvas.getContext("2d", {
   willReadFrequently: true
 });
 
+// Automatically scale the additional image
+function scaleAddition() {
+  if (!img.naturalWidth || !addition.naturalWidth) return;
+
+  const widthRatio = addition.naturalWidth / img.naturalWidth;
+
+  addition.style.width = `${widthRatio * 100}%`;
+  addition.style.visibility = "visible";
+}
+
+img.addEventListener("load", scaleAddition);
+addition.addEventListener("load", scaleAddition);
+
+scaleAddition();
+
+// Initialize background color sampling
 function initialize() {
   canvas.width = 100;
   canvas.height = Math.min(img.naturalHeight, 4000);
 
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
+  scaleAddition();
   updateBackground();
 }
 
@@ -63,18 +112,18 @@ function getEdgeColor(y, side) {
 
 function updateBackground() {
   const rect = img.getBoundingClientRect();
-  
+
   if (-rect.top < 1000) {
-  document.body.style.backgroundImage = "none";
-  document.body.style.backgroundColor = "white";
-  return;
-}
+    document.body.style.backgroundImage = "none";
+    document.body.style.backgroundColor = "white";
+    return;
+  }
 
   const left = [];
   const right = [];
   const samples = 30;
 
-  if (!rect.height || !canvas.height) return;
+  if (!rect.height || !canvas.height || !img.naturalWidth) return;
 
   for (let i = 0; i <= samples; i++) {
     const fraction = i / samples;
@@ -104,6 +153,7 @@ function scheduleUpdate() {
   if (scheduled) return;
 
   scheduled = true;
+
   requestAnimationFrame(() => {
     updateBackground();
     scheduled = false;
